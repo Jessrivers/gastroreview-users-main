@@ -1,0 +1,39 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: users-service
+  datasource:
+    # Allow overriding the datasource via environment variables (Render provides DATABASE_URL).
+    # Priority: SPRING_DATASOURCE_URL -> DATABASE_URL -> default in-memory H2
+    url: ${SPRING_DATASOURCE_URL:${DATABASE_URL:jdbc:h2:mem:testdb}}
+    username: ${SPRING_DATASOURCE_USERNAME:${DATABASE_USERNAME:sa}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${DATABASE_PASSWORD:}}
+    # Let Spring auto-detect driver based on URL if not provided
+    driver-class-name: ${SPRING_DATASOURCE_DRIVER_CLASS_NAME:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        # Default to H2 dialect; override with HIBERNATE_DIALECT if deploying to Postgres
+        dialect: ${HIBERNATE_DIALECT:org.hibernate.dialect.H2Dialect}
+        format_sql: true
+
+jwt:
+  secret: ${JWT_SECRET:mySecretKeyForJWTTokenGenerationThatIsAtLeast256BitsLong}
+  expiration: 86400000
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://localhost:8761/eureka/}
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: false
+    hostname: ${RENDER_EXTERNAL_HOSTNAME:localhost}
+    non-secure-port: ${SERVER_PORT:8081}
+    instance-id: ${spring.application.name}:${RENDER_INSTANCE_ID:${random.value}}
